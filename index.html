@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaint Letter: Tone Translator V14</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Word Button Styles */
+        .word-btn { transition: all 0.3s ease; cursor: pointer; display: inline-block; margin: 2px 0; }
+        .word-btn.unfixed { background-color: #fee2e2; color: #dc2626; border-bottom: 2px dashed #dc2626; font-weight: bold; padding: 2px 6px; border-radius: 4px; }
+        .word-btn.unfixed:hover { background-color: #fca5a5; transform: scale(1.05); }
+        .word-btn.active-editing { background-color: #fef08a; color: #854d0e; border-bottom: 2px dashed #854d0e; box-shadow: 0 0 0 2px #fde047; }
+        
+        /* Animations */
+        .fade-in { animation: fadeIn 0.5s ease-in-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .drive-truck { animation: driveTruck 3s linear forwards; }
+        @keyframes driveTruck { 0% { transform: translateX(100vw); } 100% { transform: translateX(-300px); } }
+        
+        /* Box shake for delivery */
+        .shake-box { animation: shake 0.4s infinite; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px) rotate(-5deg); } 75% { transform: translateX(5px) rotate(5deg); } }
+
+        /* Single shake for watch tap */
+        .shake-once { animation: shakeShort 0.3s ease-in-out; }
+        @keyframes shakeShort { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px) rotate(-4deg); } 75% { transform: translateX(6px) rotate(4deg); } }
+
+        /* Smooth pop-out without bouncing/shaking */
+        .pop-out { opacity: 0; animation: popOut 0.5s ease-out forwards; }
+        @keyframes popOut { 0% { transform: scale(0.95); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        /* Realistic Watch Crack Animation */
+        .crack-overlay {
+            position: absolute; inset: 0; background: transparent; pointer-events: none; opacity: 0; transition: opacity 0.1s;
+            /* SVG Data URI for realistic glass crack */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M45,45 L15,5 L28,32 L0,48 L32,52 L18,95 L48,62 L85,98 L62,48 L98,22 L52,38 Z' stroke='rgba(255,255,255,0.7)' stroke-width='1.5' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M45,45 L35,12 L55,0 M45,45 L88,65 L100,55 M45,45 L5,25 M62,48 L80,45 L95,60' stroke='rgba(255,255,255,0.4)' stroke-width='0.8' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M45,45 L50,75 L40,100 M32,52 L20,70' stroke='rgba(255,255,255,0.5)' stroke-width='1' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: center;
+        }
+        .show-crack { opacity: 1; }
+
+        /* Power Button Press Effect */
+        #power-btn { transition: transform 0.1s ease, background-color 0.2s; transform: translateY(-50%); }
+        #power-btn.btn-pressed { transform: translateY(-50%) translateX(-8px) !important; background-color: #9ca3af; }
+
+        /* Progress Bar for Long Press */
+        #power-progress { transition: width 0.1s linear; }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen font-sans pb-10 transition-colors duration-1000" id="main-body">
+
+    <!-- Header -->
+    <div class="bg-purple-900 text-white p-4 shadow-md text-center border-b-4 border-purple-700">
+        <h1 class="text-2xl md:text-3xl font-extrabold tracking-widest uppercase">Mission: The Exaggerated KOL</h1>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 mt-8">
+        
+        <!-- ================= INTERACTIVE CUTSCENE SECTION ================= -->
+        <div id="cutscene-container" class="bg-black rounded-2xl shadow-2xl border-4 border-gray-700 overflow-hidden relative h-[600px] flex items-center justify-center">
+            
+            <!-- Scene 1: The IG Ad -->
+            <div id="scene-1" class="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-gray-900 to-black p-6 text-center fade-in">
+                <div class="bg-white rounded-[2.5rem] w-[320px] h-[550px] p-3 shadow-2xl relative border-8 border-gray-800 flex flex-col">
+                    <div class="flex items-center justify-between px-2 pb-2 border-b">
+                        <div class="flex items-center gap-2">
+                            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" class="w-8 h-8 rounded-full object-cover">
+                            <div class="text-left">
+                                <p class="text-xs font-bold">TechGuru_Kevin <span class="text-blue-500">✓</span></p>
+                                <p class="text-[10px] text-gray-500">Sponsored by TechBros</p>
+                            </div>
+                        </div>
+                        <span class="font-bold text-gray-500">⋮</span>
+                    </div>
+                    
+                    <!-- AD IMAGE: Custom CSS Watch matching the received product -->
+                    <div class="w-full h-[250px] bg-gradient-to-br from-indigo-900 via-purple-900 to-black mt-2 relative overflow-hidden flex items-center justify-center">
+                        <!-- Glowing effect -->
+                        <div class="absolute w-32 h-32 bg-blue-500 rounded-full blur-2xl opacity-50"></div>
+                        
+                        <!-- The CSS Watch (Matches Scene 3) -->
+                        <div class="relative w-28 h-28 z-10">
+                            <!-- Watch Strap -->
+                            <div class="absolute inset-x-6 -top-16 -bottom-16 bg-gray-800 rounded-2xl border-2 border-gray-900 shadow-lg"></div>
+                            
+                            <!-- Watch Body -->
+                            <div class="absolute inset-0 bg-gray-300 rounded-2xl border-2 border-gray-400 shadow-2xl flex items-center justify-center">
+                                <!-- Watch Screen -->
+                                <div class="absolute inset-1.5 bg-black rounded-xl flex flex-col items-center justify-center overflow-hidden border border-gray-700">
+                                    <!-- Fake 3D Magic Screen Content -->
+                                    <div class="text-cyan-400 text-xs font-black tracking-widest animate-pulse">12:00</div>
+                                    <div class="text-blue-500 text-[8px] font-bold mt-1">3D MAGIC</div>
+                                </div>
+                            </div>
+
+                            <!-- Power Button -->
+                            <div class="absolute -right-2 top-1/2 -translate-y-1/2 w-2 h-8 bg-gray-400 rounded-r-sm border-y border-r border-gray-500"></div>
+                        </div>
+                        
+                        <!-- Ad badges -->
+                        <div class="absolute top-2 right-2 bg-red-600 text-white text-[9px] font-black px-2 py-1 rounded shadow-lg transform rotate-12 border border-red-400">INDESTRUCTIBLE!</div>
+                    </div>
+
+                    <div class="flex gap-3 px-2 py-2 text-xl">
+                        <span class="text-red-500">❤️</span> <span>💬</span> <span>↗️</span>
+                    </div>
+                    <p class="text-left px-2 text-xs font-bold">89,432 likes</p>
+                    <div class="text-left px-2 mt-1 text-xs text-gray-800 flex-1 overflow-y-auto">
+                        <span class="font-bold">TechGuru_Kevin</span> OMG guys! 🤯 The new "Super Smart Watch X" from @TechBros is CRAZY! It will never break, you can swim with it, and it has a 3D magic screen! Best $999 I've ever spent! 🔥🔥
+                    </div>
+                </div>
+                
+                <button onclick="playScene2()" class="absolute bottom-6 right-6 bg-blue-600 hover:bg-blue-500 text-white font-black text-lg py-3 px-6 rounded-full shadow-[0_0_15px_rgba(37,99,235,0.7)] transition transform hover:scale-110 animate-pulse z-10">
+                    BUY NOW ($999) 💳
+                </button>
+            </div>
+
+            <!-- Scene 2: The Delivery -->
+            <div id="scene-2" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-gray-800 p-6 text-center">
+                <h2 class="text-3xl font-bold text-white mb-10 tracking-widest">3 DAYS LATER...</h2>
+                <div class="w-full h-32 border-b-4 border-dashed border-gray-500 relative overflow-hidden">
+                    <div id="truck" class="text-7xl absolute bottom-0 right-0 translate-x-full">🚚💨</div>
+                </div>
+                <div id="package-container" class="hidden mt-10 flex flex-col items-center">
+                    <p class="text-yellow-400 font-bold mb-2">Your package from TechBros has arrived!</p>
+                    <div onclick="playScene3()" class="text-6xl shake-box cursor-pointer bg-yellow-600/20 p-4 rounded-full" title="Click to open!">📦</div>
+                    <p class="text-white text-sm mt-2 animate-pulse">Click the box to open!</p>
+                </div>
+            </div>
+
+            <!-- Scene 3: Interactive Watch Inspection -->
+            <div id="scene-3" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-red-950 p-6 text-center">
+                <h2 class="text-2xl md:text-3xl font-black text-white mb-2 uppercase tracking-widest pop-out">Inspect Your New Watch!</h2>
+                
+                <!-- Instructions -->
+                <div class="bg-black/50 p-4 rounded-lg mb-6 pop-out" style="animation-delay: 0.2s;">
+                    <p id="instruction-1" class="text-yellow-400 font-bold">1. Tap the watch screen 3 times to test durability! 👆</p>
+                    <p id="instruction-2" class="text-gray-500 font-bold mt-2">2. Press and hold the side button for 3 seconds! ⚡</p>
+                </div>
+                
+                <!-- Interactive Watch Graphic -->
+                <div class="relative w-56 h-56 mb-8 pop-out" style="animation-delay: 0.4s;">
+                    <!-- Wrapper to shake the entire watch assembly together -->
+                    <div id="watch-assembly" class="relative w-full h-full">
+                        
+                        <!-- Watch Strap -->
+                        <div class="absolute inset-x-12 -top-10 -bottom-10 bg-gray-800 rounded-3xl border-4 border-gray-900 shadow-lg"></div>
+                        
+                        <!-- Watch Body (Clickable for Material Test) -->
+                        <div id="watch-body" onclick="hitWatch()" class="absolute inset-0 bg-gray-300 rounded-3xl border-4 border-gray-400 shadow-2xl flex items-center justify-center overflow-hidden transition-all duration-100 cursor-pointer hover:scale-105 active:scale-95 z-10">
+                            <div id="watch-screen" class="absolute inset-2 bg-black rounded-2xl flex items-center justify-center overflow-hidden pointer-events-none">
+                                <span id="watch-screen-text" class="text-gray-600 text-sm font-bold tracking-widest">SCREEN OFF</span>
+                                <div id="crack-effect" class="crack-overlay"></div>
+                            </div>
+                        </div>
+
+                        <!-- Power Button (Hold to test power) -->
+                        <div id="power-btn" onmousedown="startPowerHold()" onmouseup="stopPowerHold()" onmouseleave="stopPowerHold()" ontouchstart="startPowerHold()" ontouchend="stopPowerHold()" class="absolute -right-5 top-1/2 w-6 h-16 bg-gray-400 rounded-r-md border-y-2 border-r-2 border-gray-500 cursor-pointer hover:bg-gray-300 z-0 flex items-center justify-center shadow-md">
+                            <!-- Progress bar for holding -->
+                            <div class="absolute right-full mr-3 w-24 h-2 bg-gray-800 rounded hidden" id="power-bar-container">
+                                <div id="power-progress" class="h-full bg-yellow-400 rounded w-0"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Feedback Text -->
+                <p id="inspection-feedback" class="text-white font-bold text-lg h-8 pop-out" style="animation-delay: 0.6s;"></p>
+
+                <!-- Proceed Button -->
+                <button id="btn-complain" onclick="startMission()" class="hidden mt-6 bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-6 rounded shadow-lg transition transform hover:scale-105 text-lg border-2 border-red-400 animate-pulse">
+                    WRITE COMPLAINT LETTER 😡✍️
+                </button>
+            </div>
+
+        </div>
+
+        <!-- ================= MISSION SECTION ================= -->
+        <div id="mission-section" class="hidden flex flex-col lg:flex-row gap-6 mt-8">
+            
+            <!-- Left Column: The Letter -->
+            <div class="lg:w-2/3 flex flex-col gap-6">
+                <div class="bg-white rounded-2xl shadow-xl p-6 border-t-8 border-purple-600">
+                    <h2 class="text-2xl font-bold text-purple-800 mb-2">Your Angry Draft 📝</h2>
+                    <p class="text-gray-600 text-sm mb-4">
+                        Click the <span class="text-red-600 font-bold bg-red-100 px-1 rounded border-b border-dashed border-red-600">red angry words</span> to fix them.
+                    </p>
+
+                    <div class="bg-yellow-50 p-5 md:p-8 rounded-lg border border-yellow-200 text-base md:text-lg leading-[4.5rem] md:leading-[5rem] font-serif text-gray-800 shadow-inner">
+                        <p class="mb-10">Dear Customer Service Manager,</p>
+                        <p class="mb-10">
+                            I am <span id="w1" class="word-btn unfixed" onclick="openOptions('w1')">super mad</span> about the "Super Smart Watch X" I bought from your online store last week.
+                        </p>
+                        <p class="mb-10">
+                            The KOL video you sponsored was <span id="w2" class="word-btn unfixed" onclick="openOptions('w2')">a big fat lie</span>. The influencer claimed it would never break and had a 3D screen. You completely <span id="w3" class="word-btn unfixed" onclick="openOptions('w3')">treated me like an idiot</span> to make me buy it.
+                        </p>
+                        <p class="mb-10">
+                            In reality, the watch <span id="w4" class="word-btn unfixed" onclick="openOptions('w4')">is total rubbish</span>. It is made of cheap plastic, and the screen is <span id="w5" class="word-btn unfixed" onclick="openOptions('w5')">completely dead</span>.
+                        </p>
+                        <p class="mb-10">
+                            Because of this, <span id="w6" class="word-btn unfixed" onclick="openOptions('w6')">I want you to give me back my money right now</span>.
+                        </p>
+                        <p class="mb-10">
+                            <span id="w7" class="word-btn unfixed" onclick="openOptions('w7')">Reply me ASAP</span>.
+                        </p>
+                        <p class="mt-12 leading-normal">Yours faithfully,<br>Chris Wong</p>
+                    </div>
+                </div>
+
+                <!-- Options Panel -->
+                <div id="options-panel" class="hidden bg-white rounded-2xl shadow-xl p-6 border-t-8 border-indigo-500">
+                    <div class="flex items-start gap-3 mb-4 bg-indigo-50 p-3 rounded border border-indigo-100">
+                        <span class="text-2xl">💡</span>
+                        <div>
+                            <h4 class="font-bold text-indigo-800 text-sm uppercase tracking-wider">Clue</h4>
+                            <p id="clue-text" class="text-gray-700 italic"></p>
+                        </div>
+                    </div>
+                    <div id="options-container" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+                    <div id="feedback-container" class="hidden mt-4 p-3 rounded font-bold text-center fade-in">
+                        <span id="feedback-icon" class="mr-2"></span>
+                        <span id="feedback-msg"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Vocab Bank -->
+            <div class="lg:w-1/3">
+                <div class="bg-gray-800 rounded-2xl shadow-xl p-6 sticky top-6">
+                    <h2 class="text-xl font-bold text-white mb-2 flex items-center">
+                        <span class="text-2xl mr-2">💼</span> Professional Vocab Bank
+                    </h2>
+                    <p class="text-gray-400 text-sm mb-4 pb-4 border-b border-gray-600">
+                        Words collected: <span id="progress-text" class="text-green-400 font-bold">0 / 7</span>
+                    </p>
+                    <div id="vocab-bank-list" class="flex flex-col gap-3 min-h-[300px]">
+                        <div id="empty-state" class="text-gray-500 text-center italic mt-10">
+                            Fix angry words from the letter to collect professional phrases here!
+                        </div>
+                    </div>
+                    <div id="success-msg" class="hidden mt-6 bg-green-500 p-4 rounded-lg shadow-lg fade-in text-center">
+                        <h3 class="text-white font-bold text-xl mb-1">🎉 Mission Accomplished!</h3>
+                        <p class="text-green-100 text-sm mb-3">You now have a perfect list of formal phrases for your exam!</p>
+                        <button onclick="location.reload()" class="bg-white text-green-700 font-bold py-2 px-4 rounded-lg shadow hover:bg-gray-100 transition w-full">Play Again</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- Cutscene Logic ---
+        function playScene2() {
+            document.getElementById('scene-1').classList.add('hidden');
+            const scene2 = document.getElementById('scene-2');
+            scene2.classList.remove('hidden');
+            scene2.classList.add('fade-in');
+            document.getElementById('truck').classList.add('drive-truck');
+            
+            setTimeout(() => {
+                document.getElementById('package-container').classList.remove('hidden');
+                document.getElementById('package-container').classList.add('fade-in');
+            }, 3000);
+        }
+
+        function playScene3() {
+            document.getElementById('scene-2').classList.add('hidden');
+            document.getElementById('scene-3').classList.remove('hidden');
+        }
+
+        // --- Interactive Inspection Logic ---
+        let hits = 0;
+        let testedMaterial = false;
+        let testedPower = false;
+        let powerHoldTimer;
+        let powerProgress = 0;
+
+        function hitWatch() {
+            if (testedMaterial) return;
+            hits++;
+            const watchBody = document.getElementById('watch-body');
+            const watchAssembly = document.getElementById('watch-assembly');
+            const feedback = document.getElementById('inspection-feedback');
+            
+            watchAssembly.classList.remove('shake-once');
+            void watchAssembly.offsetWidth; 
+            
+            if (hits < 3) {
+                watchAssembly.classList.add('shake-once');
+            }
+            
+            if (hits === 1) feedback.innerHTML = "Tap again! It feels a bit weak...";
+            if (hits === 2) feedback.innerHTML = "One more tap!";
+            if (hits >= 3) {
+                testedMaterial = true;
+                document.getElementById('crack-effect').classList.add('show-crack');
+                watchBody.classList.replace('bg-gray-300', 'bg-gray-400');
+                feedback.innerHTML = "Crack! 💥 It's made of cheap plastic!";
+                feedback.classList.add('text-red-400');
+                
+                document.getElementById('instruction-1').classList.replace('text-yellow-400', 'text-gray-500');
+                if (!testedPower) document.getElementById('instruction-2').classList.replace('text-gray-500', 'text-yellow-400');
+                
+                watchBody.classList.remove('cursor-pointer', 'hover:scale-105', 'active:scale-95');
+                checkInspectionComplete();
+            }
+        }
+
+        function startPowerHold() {
+            if (testedPower) return;
+            document.getElementById('power-btn').classList.add('btn-pressed');
+            document.getElementById('power-bar-container').classList.remove('hidden');
+            powerProgress = 0;
+            
+            powerHoldTimer = setInterval(() => {
+                powerProgress += 10; 
+                document.getElementById('power-progress').style.width = powerProgress + '%';
+                
+                if (powerProgress >= 100) {
+                    clearInterval(powerHoldTimer);
+                    triggerPowerFail();
+                }
+            }, 100); 
+        }
+
+        function stopPowerHold() {
+            clearInterval(powerHoldTimer);
+            document.getElementById('power-btn').classList.remove('btn-pressed');
+            
+            if (!testedPower) {
+                powerProgress = 0;
+                document.getElementById('power-progress').style.width = '0%';
+                document.getElementById('power-bar-container').classList.add('hidden');
+            }
+        }
+
+        function triggerPowerFail() {
+            testedPower = true;
+            document.getElementById('power-bar-container').classList.add('hidden');
+            
+            const watchScreen = document.getElementById('watch-screen');
+            const screenText = document.getElementById('watch-screen-text');
+            const feedback = document.getElementById('inspection-feedback');
+            
+            watchScreen.style.backgroundColor = "#450a0a";
+            screenText.innerHTML = "ERROR<br>DEAD";
+            screenText.classList.replace('text-gray-600', 'text-red-500');
+            screenText.classList.add('animate-pulse');
+            
+            feedback.innerHTML = "Sparks fly! ⚡ The screen won't even turn on!";
+            feedback.classList.add('text-red-400');
+            
+            document.getElementById('instruction-2').classList.replace('text-yellow-400', 'text-gray-500');
+            checkInspectionComplete();
+        }
+
+        function checkInspectionComplete() {
+            if (testedMaterial && testedPower) {
+                setTimeout(() => {
+                    document.getElementById('inspection-feedback').innerHTML = "The KOL lied! Time to complain!";
+                    document.getElementById('inspection-feedback').classList.replace('text-red-400', 'text-white');
+                    document.getElementById('btn-complain').classList.remove('hidden');
+                }, 1000);
+            }
+        }
+
+        function startMission() {
+            document.getElementById('cutscene-container').classList.add('hidden');
+            document.getElementById('main-body').classList.remove('bg-slate-900');
+            document.getElementById('main-body').classList.add('bg-slate-100');
+            const missionSection = document.getElementById('mission-section');
+            missionSection.classList.remove('hidden');
+            missionSection.classList.add('fade-in');
+        }
+
+        // --- Letter Logic ---
+        const wordData = {
+            'w1': { original: 'super mad', correct: 'writing to complain', options: ['crying a lot', 'writing to complain', 'shouting at you'], clue: "In a formal letter, we do not talk about our angry feelings. We just state the action we are taking.", error: "We don't want to sound too emotional. Choose the one that states your action." },
+            'w2': { original: 'a big fat lie', correct: 'false advertisement', options: ['false advertisement', 'bad joke', 'stupid trick'], clue: "A video or picture that sells something by showing things that are not true.", error: "'Joke' or 'trick' are too informal. Look for a word related to selling/advertising." },
+            'w3': { original: 'treated me like an idiot', correct: 'misled me', options: ['made me a fool', 'misled me', 'treated me like trash'], clue: "To lead someone in the wrong direction or make them believe something untrue. (Hint: starts with 'mis-')", error: "Keep it professional. Do not use emotional words like 'fool' or 'trash'." },
+            'w4': { original: 'is total rubbish', correct: 'is of poor quality', options: ['is of poor quality', 'is super ugly', 'is cheap stuff'], clue: "A phrase meaning the materials used are not good and it is not made well.", error: "'Ugly' and 'cheap stuff' are spoken English. Find the word related to 'quality'." },
+            'w5': { original: 'completely dead', correct: 'out of order', options: ['sleeping', 'out of order', 'sick'], clue: "A formal phrase meaning a machine is broken or not working.", error: "Machines don't get 'sick' or 'sleep' in formal English. Look for the phrase meaning 'broken'." },
+            'w6': { original: 'I want you to give me back my money right now', correct: 'I would like to request a full refund', options: ['I would like to request a full refund', 'I want to make you pay me', 'I want to return my cash'], clue: "To politely ask (request) for 100% of your money to be returned to you.", error: "'Cash' and 'pay me' sound too aggressive. Use the formal business word for returning money." },
+            'w7': { original: "Reply me ASAP", correct: 'I look forward to your prompt reply', options: ['Answer me now', 'I look forward to your prompt reply', 'Do not ignore me'], clue: "A polite and formal sentence to say you are waiting for them to answer quickly (promptly).", error: "'Answer me now' and 'Do not ignore me' are rude. Choose the polite, standard closing sentence." }
+        };
+
+        let currentWordId = null;
+        let fixedCount = 0;
+        const totalWords = Object.keys(wordData).length;
+
+        function openOptions(wordId) {
+            document.querySelectorAll('.word-btn').forEach(btn => btn.classList.remove('active-editing'));
+            currentWordId = wordId;
+            const wordElement = document.getElementById(wordId);
+            wordElement.classList.add('active-editing');
+
+            const panel = document.getElementById('options-panel');
+            const container = document.getElementById('options-container');
+            const clueText = document.getElementById('clue-text');
+            const feedbackContainer = document.getElementById('feedback-container');
+            
+            panel.classList.remove('hidden');
+            feedbackContainer.classList.add('hidden'); 
+            container.innerHTML = ''; 
+            clueText.textContent = wordData[wordId].clue;
+
+            wordData[wordId].options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'bg-white hover:bg-indigo-50 text-indigo-700 font-semibold py-3 px-4 border border-indigo-200 rounded shadow-sm transition text-sm md:text-base';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                container.appendChild(btn);
+            });
+
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function checkAnswer(selectedWord, btnElement) {
+            const data = wordData[currentWordId];
+            const feedbackContainer = document.getElementById('feedback-container');
+            const feedbackMsg = document.getElementById('feedback-msg');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const allButtons = document.querySelectorAll('#options-container button');
+            
+            feedbackContainer.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+
+            if (selectedWord === data.correct) {
+                feedbackContainer.classList.add('bg-green-100', 'text-green-700');
+                feedbackIcon.textContent = "✅";
+                feedbackMsg.textContent = "Correct! Word collected to your Vocab Bank.";
+                
+                btnElement.classList.remove('bg-white', 'text-indigo-700');
+                btnElement.classList.add('bg-green-500', 'text-white', 'border-green-600');
+                allButtons.forEach(b => b.disabled = true);
+
+                const wordElement = document.getElementById(currentWordId);
+                
+                wordElement.innerHTML = `
+                    <span class="relative inline-block mx-1">
+                        <span class="absolute bottom-[100%] left-1/2 -translate-x-1/2 text-green-600 font-extrabold text-sm md:text-base whitespace-nowrap mb-1 drop-shadow-sm">${selectedWord}</span>
+                        <span class="bg-red-100 text-red-600 font-bold px-1.5 py-0.5 rounded relative inline-block">
+                            ${data.original}
+                            <span class="absolute left-0 top-1/2 w-full h-[3px] bg-green-500 -translate-y-1/2 rotate-[-2deg]"></span>
+                        </span>
+                    </span>
+                `;
+                
+                wordElement.classList.remove('unfixed', 'active-editing', 'word-btn');
+                wordElement.classList.add('pointer-events-none');
+                wordElement.removeAttribute('onclick');
+
+                const emptyState = document.getElementById('empty-state');
+                if (emptyState) emptyState.remove();
+
+                const vocabBank = document.getElementById('vocab-bank-list');
+                const vocabItem = document.createElement('div');
+                vocabItem.className = 'bg-gray-700 border-l-4 border-green-400 p-3 rounded shadow-sm fade-in';
+                vocabItem.innerHTML = `
+                    <div class="text-green-300 font-bold text-lg">${selectedWord}</div>
+                    <div class="text-gray-400 text-xs mt-1">Replaced: <span class="line-through text-red-400">${data.original}</span></div>
+                `;
+                vocabBank.appendChild(vocabItem);
+                
+                fixedCount++;
+                document.getElementById('progress-text').textContent = `${fixedCount} / ${totalWords}`;
+
+                setTimeout(() => {
+                    document.getElementById('options-panel').classList.add('hidden');
+                    if (fixedCount === totalWords) {
+                        document.getElementById('success-msg').classList.remove('hidden');
+                    }
+                }, 1500);
+
+            } else {
+                feedbackContainer.classList.add('bg-red-100', 'text-red-700');
+                feedbackIcon.textContent = "❌";
+                feedbackMsg.textContent = data.error;
+                
+                btnElement.classList.add('bg-red-50', 'border-red-300');
+                setTimeout(() => btnElement.classList.remove('bg-red-50', 'border-red-300'), 500);
+            }
+        }
+    </script>
+</body>
+</html>
